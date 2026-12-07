@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS Score Checker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>ATS Score Checker</h1>
+        <p class="subtitle">Compare resumes against job descriptions with Python NLP &amp; Express</p>
+      </div>
+      <div class="header-actions">
+        <span id="dbBadge" class="badge">Connecting...</span>
+        <button id="loadSampleBtn" type="button" class="btn btn-secondary">Load Sample Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card input-panel">
+      <h2>1. Resume &amp; Target Job</h2>
+      <form id="atsForm">
+        <div class="row-2">
+          <div class="field">
+            <label for="candidateName">Candidate Name</label>
+            <input id="candidateName" name="candidateName" type="text" placeholder="e.g. Nikhilesh Das" />
+          </div>
+          <div class="field">
+            <label for="jobTitle">Target Job Title</label>
+            <input id="jobTitle" name="jobTitle" type="text" placeholder="e.g. Full-Stack / Python Developer" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Resume Input</label>
+          <div class="dropzone" id="dropzone">
+            <input id="resumeFile" name="resume" type="file" accept=".pdf,.docx,.txt,.md" hidden />
+            <p id="fileLabel">Drag &amp; drop PDF, DOCX, or TXT resume here, or <button type="button" id="browseBtn" class="link-btn">browse</button></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="resumeText">Or Paste Resume Text</label>
+          <textarea id="resumeText" name="resumeText" rows="6" placeholder="Paste resume content here if not uploading a file..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="jobDescription">Job Description <span class="req">*</span></label>
+          <textarea id="jobDescription" name="jobDescription" rows="6" required placeholder="Paste the target job description here..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="analyzeBtn" type="submit" class="btn btn-primary">Analyze ATS Score</button>
+          <button id="clearBtn" type="button" class="btn btn-ghost">Clear</button>
+        </div>
+        <p id="errorBanner" class="error-banner hidden"></p>
+      </form>
+    </section>
+
+    <section class="card results-panel">
+      <h2>2. Real-Time ATS Feedback</h2>
+      <div id="emptyState" class="empty-state">
+        <p>Upload or paste a resume along with a job description to see your ATS compatibility score, keyword gaps, and tailored recommendations.</p>
+      </div>
+
+      <div id="resultsView" class="hidden">
+        <div class="score-hero">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 120">
+              <circle class="gauge-bg" cx="60" cy="60" r="52" />
+              <circle id="gaugeFill" class="gauge-fill" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="gauge-text">
+              <span id="overallScoreValue">0</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+          <div class="breakdown">
+            <div class="metric-bar">
+              <div class="metric-head"><span>Keyword Match (45%)</span><strong id="keywordScoreVal">0%</strong></div>
+              <div class="track"><div id="keywordBar" class="fill"></div></div>
+            </div>
+            <div class="metric-bar">
+              <div class="metric-head"><span>TF-IDF Similarity (30%)</span><strong id="similarityScoreVal">0%</strong></div>
+              <div class="track"><div id="similarityBar" class="fill"></div></div>
+            </div>
+            <div class="metric-bar">
+              <div class="metric-head"><span>Sections &amp; Formatting (25%)</span><strong id="formattingScoreVal">0%</strong></div>
+              <div class="track"><div id="formattingBar" class="fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="keywords-grid">
+          <div>
+            <h3>Matched Keywords</h3>
+            <div id="matchedKeywords" class="chips"></div>
+          </div>
+          <div>
+            <h3>Missing Keywords</h3>
+            <div id="missingKeywords" class="chips"></div>
+          </div>
+        </div>
+
+        <div class="suggestions-box">
+          <h3>Actionable Suggestions</h3>
+          <ul id="suggestionsList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card history-panel">
+      <div class="history-head">
+        <h2>3. Recent Scan History</h2>
+        <button id="refreshHistoryBtn" type="button" class="btn btn-ghost">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Target Role</th>
+              <th>File</th>
+              <th>Overall</th>
+              <th>Keywords</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
